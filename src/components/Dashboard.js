@@ -1,11 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import "../styles/Dashboard.css";
 
 function Dashboard({ user }) {
   const navigate = useNavigate();
-
-  // Debug user role
-  console.log("Current user role:", user?.role);
 
   const handleNavigate = (path) => {
     try {
@@ -15,46 +13,103 @@ function Dashboard({ user }) {
     }
   };
 
-  // Safeguard against missing user prop
   if (!user) {
     return (
-      <div className="card">
-        Error: User data is missing. Please log in again.
+      <div className="error-container">
+        <div className="error-card">
+          <h2>Error</h2>
+          <p>User data is missing. Please log in again.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="dashboard container">
-      <h1>Dashboard - {user.role || "Unknown Role"}</h1>
-      <button
-        onClick={() => handleNavigate("/dialer")}
-        className="dashboard-button"
-      >
-        Go to Dialer
-      </button>
-      {user.role.toLowerCase() === "owner" && (
-        <>
+    <div className="dashboard">
+      <div className="dashboard-header">
+        <h1>Welcome to Twilio Dialer</h1>
+        <p className="user-info">
+          Logged in as:{" "}
+          <span className="role-badge role-{user.role}">{user.role}</span>
+        </p>
+      </div>
+
+      <div className="dashboard-grid">
+        {/* Dialer Card */}
+        <div className="dashboard-card">
+          <div className="card-icon">📞</div>
+          <h3>Dialer</h3>
+          <p>Make and manage phone calls</p>
           <button
-            onClick={() => handleNavigate("/create-admin")}
-            className="dashboard-button"
+            onClick={() => handleNavigate("/dialer")}
+            className="card-button primary"
           >
-            Create Admin Account
+            Open Dialer
           </button>
+        </div>
+
+        {/* Reports Card */}
+        <div className="dashboard-card">
+          <div className="card-icon">📊</div>
+          <h3>Reports</h3>
+          <p>View call reports and analytics</p>
           <button
-            onClick={() => handleNavigate("/create-agent")}
-            className="dashboard-button"
+            onClick={() => handleNavigate("/reports")}
+            className="card-button secondary"
           >
-            Create Agent Account
+            View Reports
           </button>
-        </>
-      )}
-      <button
-        onClick={() => handleNavigate("/reports")}
-        className="dashboard-button"
-      >
-        View Reports
-      </button>
+        </div>
+
+        {/* Owner/Admin Only Cards */}
+        {(user.role === "owner" || user.role === "admin") && (
+          <>
+            <div className="dashboard-card">
+              <div className="card-icon">👨‍💼</div>
+              <h3>Create Admin</h3>
+              <p>Add new administrator accounts</p>
+              <button
+                onClick={() => handleNavigate("/create-admin")}
+                className="card-button success"
+                disabled={user.role !== "owner"}
+              >
+                {user.role === "owner" ? "Create Admin" : "Owner Only"}
+              </button>
+            </div>
+
+            <div className="dashboard-card">
+              <div className="card-icon">👤</div>
+              <h3>Create Agent</h3>
+              <p>Add new agent accounts</p>
+              <button
+                onClick={() => handleNavigate("/create-agent")}
+                className="card-button info"
+              >
+                Create Agent
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Quick Stats Section */}
+      <div className="quick-stats">
+        <h3>Quick Stats</h3>
+        <div className="stats-grid">
+          <div className="stat-item">
+            <div className="stat-number">--</div>
+            <div className="stat-label">Total Calls Today</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">--</div>
+            <div className="stat-label">Active Sessions</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">{user.role}</div>
+            <div className="stat-label">Your Role</div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
