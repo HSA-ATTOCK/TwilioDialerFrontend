@@ -203,8 +203,8 @@ const CreateAdmin = ({ user }) => {
             <li>✓ Access to dialer functionality</li>
             <li>✓ Can create agent accounts</li>
             <li>✓ View all reports and analytics</li>
+            <li>✓ Can delete their own agents accounts</li>
             <li>✗ Cannot create other admins</li>
-            <li>✗ Cannot delete accounts</li>
           </ul>
         </div>
       </div>

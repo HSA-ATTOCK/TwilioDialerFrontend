@@ -201,7 +201,7 @@ const CreateAgent = ({ user }) => {
           <h3>Agent Privileges</h3>
           <ul>
             <li>✓ Access to dialer functionality</li>
-            <li>✓ Can make and receive calls</li>
+            <li>✓ Can make calls</li>
             <li>✓ View own call reports</li>
             <li>✗ Cannot create other accounts</li>
             <li>✗ Cannot access admin features</li>

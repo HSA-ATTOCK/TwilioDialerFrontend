@@ -1,429 +1,66 @@
-/* Root variables for consistent theming */
-:root {
-  --bg: #0f172a; /* Dark slate background */
-  --card-bg: #1e293b; /* Slightly lighter card background */
-  --text: #e5e7eb; /* Light text */
-  --muted: #94a3b8; /* Muted text for secondary info */
-  --accent: #4f46e5; /* Indigo for buttons */
-  --success: #22c55e; /* Green for active call */
-  --danger: #ef4444; /* Red for end call */
-  --warning: #f59e0b; /* Yellow for warnings */
-  --border: #2d3748; /* Subtle borders */
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --radius: 8px;
-}
-
-/* Reset and base styles */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body,
-#root,
-.App {
+/* Global App Wrapper */
+.app-container {
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-/* App header (for Twilio Dialer title and logout) */
-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--card-bg);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  flex-direction: column;
 }
 
-header h1 {
-  font-size: 24px;
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e3a8a;
+  color: white;
+  padding: 15px 30px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.app-title {
+  margin: 0;
+  font-size: 22px;
   font-weight: 600;
 }
 
-header button {
-  background: var(--accent);
-  color: white;
+/* Logout button */
+.logout-button {
+  background: #ef4444;
   border: none;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s;
-}
-
-header button:hover {
-  background: #4338ca; /* Darker indigo */
-}
-
-/* Common layout and card styles */
-.container {
-  max-width: 1200px;
-  margin: var(--spacing-lg) auto;
-  padding: 0 var(--spacing-md);
-}
-
-.card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--spacing-md);
-  box-shadow: var(--shadow);
-}
-
-/* Dashboard layout */
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--spacing-md);
-}
-
-.dashboard nav ul {
-  list-style: none;
-  padding: 0;
-}
-
-.dashboard nav li {
-  margin: var(--spacing-sm) 0;
-}
-
-.dashboard nav a {
-  text-decoration: none;
-  color: var(--accent);
-  font-size: 16px;
-}
-
-.dashboard nav a:hover {
-  text-decoration: underline;
-}
-
-.dashboard button {
-  display: block;
-  width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin: var(--spacing-sm) 0;
-  background: var(--accent);
+  padding: 8px 16px;
+  border-radius: 6px;
   color: white;
-  border: none;
-  border-radius: var(--radius);
   cursor: pointer;
-  transition: background 0.2s;
-}
-
-.dashboard button:hover {
-  background: #4338ca;
-}
-
-/* Login page */
-.login {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: var(--spacing-md);
-}
-
-.login input {
-  width: 100%;
-  max-width: 300px;
-  padding: var(--spacing-sm);
-  margin: var(--spacing-sm) 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card-bg);
-  color: var(--text);
-  font-size: 16px;
-}
-
-.login button {
-  width: 100%;
-  max-width: 300px;
-  padding: var(--spacing-sm);
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 500;
-  transition: background 0.2s;
-}
-
-.login button:hover {
-  background: #4338ca;
-}
-
-.login button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Dialer component */
-.dialer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.dialer input[type="tel"],
-.dialer input[type="file"] {
-  padding: var(--spacing-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: #111827;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.dialer .status {
   font-size: 14px;
   font-weight: 500;
-  color: var(--muted);
+  transition: background 0.3s ease;
 }
 
-.dialer .status.connected {
-  color: var(--success);
-}
-
-.dialer .status.ringing {
-  color: var(--accent);
-}
-
-.dialer .status.disconnected {
-  color: var(--muted);
-}
-
-.dialer .call-timer {
-  font-size: 14px;
-  color: var(--success);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Call control buttons */
-.dialer .control-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.dialer button {
-  flex: 1;
-  min-width: 100px;
-  padding: var(--spacing-sm);
-  border: none;
-  border-radius: var(--radius);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.dialer button.manual-call {
-  background: var(--accent);
-  color: white;
-}
-
-.dialer button.manual-call:hover {
-  background: #4338ca;
-}
-
-.dialer button.auto-start {
-  background: var(--success);
-  color: black;
-}
-
-.dialer button.auto-start:hover {
-  background: #16a34a;
-}
-
-.dialer button.auto-pause {
-  background: var(--warning);
-  color: black;
-}
-
-.dialer button.auto-pause:hover {
-  background: #d97706;
-}
-
-.dialer button.mute {
-  background: #334155;
-  color: var(--text);
-}
-
-.dialer button.mute.active {
-  background: var(--accent);
-  color: white;
-}
-
-.dialer button.hold {
-  background: #334155;
-  color: var(--text);
-}
-
-.dialer button.hold.active {
-  background: var(--warning);
-  color: white;
-}
-
-.dialer button.conference {
-  background: #6b7280;
-  color: white;
-}
-
-.dialer button.conference:hover {
-  background: #4b5563;
-}
-
-.dialer button.end-call {
-  background: var(--danger);
-  color: white;
-}
-
-.dialer button.end-call:hover {
+.logout-button:hover {
   background: #dc2626;
 }
 
-.dialer button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* Main content area */
+.app-main {
+  flex: 1;
+  padding: 20px;
 }
 
-/* Disposition modal */
-.disposition-modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--spacing-md);
-  box-shadow: var(--shadow);
-  z-index: 100;
-  max-width: 400px;
-  width: 90%;
-}
-
-.disposition-modal select {
-  width: 100%;
-  padding: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: #111827;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.disposition-modal button {
-  width: 100%;
-  padding: var(--spacing-sm);
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.disposition-modal button:hover {
-  background: #4338ca;
-}
-
-/* Reports component */
-.reports {
+/* Loading state */
+.loading {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  font-size: 18px;
+  color: #555;
 }
 
-.reports table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.reports th,
-.reports td {
-  padding: var(--spacing-sm);
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.reports th {
-  background: #111827;
-  font-weight: 600;
-}
-
-.reports td {
-  background: var(--card-bg);
-}
-
-.reports button {
-  align-self: flex-start;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.reports button:hover {
-  background: #4338ca;
-}
-
-/* Modal overlay */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 50;
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .dashboard {
-    grid-template-columns: 1fr; /* Single column on mobile */
-  }
-
-  header {
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-md);
-  }
-
-  .dialer button {
-    flex: 1 1 100%; /* Full width on mobile */
-    margin: var(--spacing-sm) 0;
-  }
-
-  .disposition-modal {
-    width: 95%;
-    padding: var(--spacing-sm);
-  }
-
-  .login {
-    padding: var(--spacing-sm);
-  }
-
-  .login input,
-  .login button {
-    max-width: 100%;
-  }
+/* Error message */
+.error-message {
+  text-align: center;
+  margin-top: 50px;
+  font-size: 20px;
+  color: #b91c1c;
 }

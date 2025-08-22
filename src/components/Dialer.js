@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Device } from "@twilio/voice-sdk";
 import axios from "axios";
+import "../styles/Dialer.css";
+import { useNavigate } from "react-router-dom";
 
-// Move functions above useEffect
 const logCall = async (type, number, action, userId) => {
   try {
     const response = await axios.post(
@@ -14,7 +15,7 @@ const logCall = async (type, number, action, userId) => {
         auditAction: action,
       }
     );
-    return response; // Return for callId
+    return response;
   } catch (e) {
     console.error("Log call failed:", e);
   }
@@ -38,45 +39,42 @@ const Dialer = ({ userId, role }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isOnHold, setIsOnHold] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [licenseAgentNumber] = useState("+1234567890"); // Pre-configured
-  const [autoList, setAutoList] = useState([]); // For auto dial
+  const [licenseAgentNumber] = useState("+1234567890");
+  const [autoList, setAutoList] = useState([]);
   const [autoIndex, setAutoIndex] = useState(0);
   const [autoPaused, setAutoPaused] = useState(false);
   const [showDispositionModal, setShowDispositionModal] = useState(false);
   const [lastCallId, setLastCallId] = useState(null);
   const timerRef = useRef(null);
-  const deviceRef = useRef(null); // To track device instance for cleanup
+  const deviceRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let reconnectAttempts = 0;
     const maxReconnectAttempts = 5;
-    const reconnectInterval = 2000; // 2 seconds initial delay
+    const reconnectInterval = 2000;
 
     const initDevice = async () => {
       try {
         const res = await axios.get(
           `${process.env.REACT_APP_API_URL}/twilio/access-token`
         );
-        console.log("Access token response:", res.data);
         if (!res.data.token || typeof res.data.token !== "string") {
-          throw new Error("Invalid token received: must be a string");
+          throw new Error("Invalid token received");
         }
         const dev = new Device(res.data.token, {
-          // Optional: Add configuration for better stability
           codecPreferences: ["opus", "pcmu"],
-          maxCallSignalingTimeoutMs: 10000, // 10 seconds timeout
+          maxCallSignalingTimeoutMs: 10000,
         });
         dev.register();
 
         dev.on("registered", () => {
-          console.log("Device registered successfully");
           setDevice(dev);
-          deviceRef.current = dev; // Store for cleanup
-          reconnectAttempts = 0; // Reset on successful registration
+          deviceRef.current = dev;
+          reconnectAttempts = 0;
         });
 
         dev.on("unregistered", () => {
-          console.log("Device unregistered");
           setDevice(null);
           if (reconnectAttempts < maxReconnectAttempts) {
             const timeout = reconnectInterval * Math.pow(2, reconnectAttempts);
@@ -113,15 +111,12 @@ const Dialer = ({ userId, role }) => {
         });
 
         dev.on("error", (error) => {
-          console.error("Twilio Device Error:", error);
           setCallStatus("error");
           if (error.code === 31005 || error.code === 53000) {
-            // Token expired or invalid
-            initDevice(); // Retry with new token
+            initDevice();
           }
         });
       } catch (e) {
-        console.error("Device init failed:", e.message);
         if (reconnectAttempts < maxReconnectAttempts) {
           const timeout = reconnectInterval * Math.pow(2, reconnectAttempts);
           reconnectAttempts++;
@@ -134,7 +129,7 @@ const Dialer = ({ userId, role }) => {
 
     return () => {
       if (deviceRef.current) {
-        deviceRef.current.destroy(); // Proper cleanup
+        deviceRef.current.destroy();
         deviceRef.current = null;
       }
       if (timerRef.current) clearInterval(timerRef.current);
@@ -221,76 +216,120 @@ const Dialer = ({ userId, role }) => {
     };
 
     return (
-      <div className="modal">
-        <select onChange={(e) => setDisp(e.target.value)}>
-          <option value="">Select Disposition</option>
-          <option value="Interested">Interested</option>
-          <option value="Not Interested">Not Interested</option>
-          <option value="No Answer">No Answer</option>
-          <option value="Busy">Busy</option>
-        </select>
-        <button onClick={submit} disabled={!disp}>
-          Save
-        </button>
-        <button onClick={onClose}>Cancel</button>
+      <div className="modal-overlay">
+        <div className="modal">
+          <h3>Disposition</h3>
+          <select
+            className="modal-select"
+            onChange={(e) => setDisp(e.target.value)}
+          >
+            <option value="">Select Disposition</option>
+            <option value="Interested">Interested</option>
+            <option value="Not Interested">Not Interested</option>
+            <option value="No Answer">No Answer</option>
+            <option value="Busy">Busy</option>
+          </select>
+          <div className="modal-actions">
+            <button
+              onClick={submit}
+              disabled={!disp}
+              className="btn btn-primary"
+            >
+              Save
+            </button>
+            <button onClick={onClose} className="btn btn-secondary">
+              Cancel
+            </button>
+          </div>
+        </div>
       </div>
     );
   };
 
   return (
     <div className="dialer">
-      <input
-        value={phoneNumber}
-        onChange={(e) => setPhoneNumber(e.target.value)}
-        placeholder="Phone Number"
-      />
-      <button
-        onClick={() => makeCall(phoneNumber, device, setPhoneNumber)}
-        disabled={!device}
-      >
-        Manual Call
-      </button>
+      <div className="page-header">
+        <button onClick={() => navigate("/")} className="back-button">
+          ← Back to Dashboard
+        </button>
+        <h1>Dialer</h1>
+      </div>
+
+      <div className="dialer-inputs">
+        <input
+          className="input"
+          value={phoneNumber}
+          onChange={(e) => setPhoneNumber(e.target.value)}
+          placeholder="Phone Number"
+        />
+        <button
+          className="btn btn-primary"
+          onClick={() => makeCall(phoneNumber, device, setPhoneNumber)}
+          disabled={!device}
+        >
+          Manual Call
+        </button>
+      </div>
+
       {role !== "agent" && (
         <input
           type="file"
           accept=".csv"
+          className="file-input"
           onChange={(e) => uploadAutoList(e.target.files[0])}
         />
       )}
+
       {autoList.length > 0 && (
-        <>
+        <div className="auto-controls">
           <button
+            className="btn btn-primary"
             onClick={startAuto}
             disabled={!autoPaused && autoIndex < autoList.length}
           >
             Start Auto
           </button>
-          <button onClick={pauseAuto} disabled={autoPaused}>
+          <button
+            className="btn btn-secondary"
+            onClick={pauseAuto}
+            disabled={autoPaused}
+          >
             Pause Auto
           </button>
-        </>
+        </div>
       )}
+
       {callStatus === "connected" && (
-        <>
-          <div>Time: {Math.floor(elapsed / 1000)}s</div>
-          <button onClick={handleMute}>{isMuted ? "Unmute" : "Mute"}</button>
-          <button onClick={handleHold}>{isOnHold ? "Resume" : "Hold"}</button>
-          <button onClick={addConference}>Add License Agent</button>
-          <button onClick={endCall}>End Call</button>
-        </>
+        <div className="call-controls">
+          <div className="timer">Time: {Math.floor(elapsed / 1000)}s</div>
+          <button className="btn" onClick={handleMute}>
+            {isMuted ? "Unmute" : "Mute"}
+          </button>
+          <button className="btn" onClick={handleHold}>
+            {isOnHold ? "Resume" : "Hold"}
+          </button>
+          <button className="btn" onClick={addConference}>
+            Add License Agent
+          </button>
+          <button className="btn btn-danger" onClick={endCall}>
+            End Call
+          </button>
+        </div>
       )}
+
       {showDispositionModal && (
         <DispositionModal
           callId={lastCallId}
           onClose={() => setShowDispositionModal(false)}
         />
       )}
+
       {autoList.length > 0 && (
-        <div>
+        <div className="auto-list">
           <h3>Auto Dial List</h3>
           <ul>
             {autoList.map((item, idx) => (
-              <li key={idx}>
+              <li key={idx} className={idx === autoIndex ? "current" : ""}>
                 {item.phoneNumber} {idx === autoIndex ? "(Current)" : ""}
               </li>
             ))}

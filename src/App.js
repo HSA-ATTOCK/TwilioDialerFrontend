@@ -11,7 +11,10 @@ import CreateAdmin from "./components/CreateAdmin";
 import CreateAgent from "./components/CreateAgent";
 import ViewReports from "./components/ViewReports";
 import Login from "./components/Login";
+import ManageUsers from "./components/ManageUsers";
+import UploadNumbers from "./components/UploadNumbers";
 import axios from "axios";
+import "./App.css"; // ✅ Import the CSS for App only
 
 class ErrorBoundary extends Component {
   state = { hasError: false };
@@ -26,7 +29,11 @@ class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      return <h1>Something went wrong. Please try again later.</h1>;
+      return (
+        <h1 className="error-message">
+          Something went wrong. Please try again later.
+        </h1>
+      );
     }
     return this.props.children;
   }
@@ -44,18 +51,12 @@ function App() {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => {
-          console.log("Auth verify response:", res.data); // Debug the response
-          console.log("Token being used:", token);
-          console.log("Role from response:", res.data.role);
-
-          // The response should be { role: "owner" } from your auth.js
           setUser({
             token,
-            role: res.data.role, // This should now be "owner", not the token
+            role: res.data.role,
           });
         })
-        .catch((err) => {
-          console.error("Auth verify failed:", err);
+        .catch(() => {
           localStorage.removeItem("token");
           setUser(null);
         })
@@ -66,64 +67,73 @@ function App() {
   }, []);
 
   const handleLogin = (token, role) => {
-    console.log("Login data received:", { token, role }); // Debug login data
-
-    // Validate that we have the correct data types
-    if (typeof token !== "string" || token.length < 10) {
-      console.error("Invalid token received:", token);
-      return;
-    }
-
-    if (typeof role !== "string" || role.length > 20) {
-      console.error("Invalid role received:", role);
-      return;
-    }
+    if (typeof token !== "string" || token.length < 10) return;
+    if (typeof role !== "string" || role.length > 20) return;
 
     localStorage.setItem("token", token);
     setUser({ token, role });
   };
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     localStorage.removeItem("token");
     setUser(null);
-    console.log("Local logout completed");
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <div className="loading">Loading...</div>;
 
   return (
     <Router>
       <ErrorBoundary>
-        <div className="App">
+        <div className="app-container">
           {user ? (
             <>
-              <header>
-                <h1>Twilio Dialer</h1>
-                <button onClick={handleLogout}>Logout</button>
+              <header className="app-header">
+                <h1 className="app-title">HSA's Dialer</h1>
+                <button onClick={handleLogout} className="logout-button">
+                  Logout
+                </button>
               </header>
-              <Routes>
-                <Route path="/" element={<Dashboard user={user} />} />
-                <Route
-                  path="/dialer"
-                  element={<Dialer userId={user.token} role={user.role} />}
-                />
-                <Route
-                  path="/create-admin"
-                  element={<CreateAdmin user={user} />}
-                />
-                <Route
-                  path="/create-agent"
-                  element={<CreateAgent user={user} />}
-                />
-                <Route path="/reports" element={<ViewReports user={user} />} />
-                <Route path="*" element={<Navigate to="/" />} />
-              </Routes>
+              <main className="app-main">
+                <Routes>
+                  <Route path="/" element={<Dashboard user={user} />} />
+                  <Route
+                    path="/dialer"
+                    element={<Dialer userId={user.token} role={user.role} />}
+                  />
+                  <Route
+                    path="/create-admin"
+                    element={<CreateAdmin user={user} />}
+                  />
+                  <Route
+                    path="/create-agent"
+                    element={<CreateAgent user={user} />}
+                  />
+                  <Route
+                    path="/reports"
+                    element={<ViewReports user={user} />}
+                  />
+                  <Route
+                    path="/manage-users"
+                    element={<ManageUsers user={user} />}
+                  />
+                  <Route
+                    path="/upload-numbers"
+                    element={<UploadNumbers user={user} />}
+                  />
+                  <Route path="*" element={<Navigate to="/" />} />
+                </Routes>
+              </main>
             </>
           ) : (
-            <Routes>
-              <Route path="/login" element={<Login onLogin={handleLogin} />} />
-              <Route path="*" element={<Navigate to="/login" />} />
-            </Routes>
+            <main className="app-main">
+              <Routes>
+                <Route
+                  path="/login"
+                  element={<Login onLogin={handleLogin} />}
+                />
+                <Route path="*" element={<Navigate to="/login" />} />
+              </Routes>
+            </main>
           )}
         </div>
       </ErrorBoundary>
