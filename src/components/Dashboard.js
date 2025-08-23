@@ -44,27 +44,8 @@ function Dashboard({ user }) {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      if (user && user.token) {
-        await axios.post(
-          `${BASE_URL}/auth/logout`,
-          {},
-          {
-            headers: { Authorization: `Bearer ${user.token}` },
-          }
-        );
-      }
-      // Clear local storage or session
-      localStorage.removeItem("user");
-      sessionStorage.removeItem("user");
-      navigate("/login");
-    } catch (error) {
-      console.error("Logout failed:", error);
-      // Still redirect even if logout request fails
-      navigate("/login");
-    }
-  };
+  // ❌ REMOVED: Duplicate logout function - now handled in App.js only
+  // The main logout button in App.js header will handle all logout logic
 
   if (!user) {
     return (
@@ -96,9 +77,7 @@ function Dashboard({ user }) {
               </span>
             </p>
           </div>
-          {/* <button onClick={handleLogout} className="logout-button">
-            Logout
-          </button> */}
+          {/* ❌ REMOVED: Duplicate logout button - using the one in App.js header */}
         </div>
       </div>
 

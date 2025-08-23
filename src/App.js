@@ -42,6 +42,8 @@ class ErrorBoundary extends Component {
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Add ref to track Twilio device across components
+  const [twilioDeviceRef, setTwilioDeviceRef] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -74,9 +76,69 @@ function App() {
     setUser({ token, role });
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setUser(null);
+  // FIXED: Proper logout with Twilio cleanup and server-side logout
+  const handleLogout = async () => {
+    console.log("=== STARTING COMPLETE LOGOUT ===");
+
+    try {
+      // 1. Clean up Twilio device FIRST (most important for your issue)
+      if (twilioDeviceRef) {
+        console.log("🔄 Cleaning up Twilio device...");
+        try {
+          // Disconnect any active calls
+          if (twilioDeviceRef.disconnectAll) {
+            twilioDeviceRef.disconnectAll();
+          }
+
+          // Destroy the device to stop all WebSocket connections and heartbeats
+          if (twilioDeviceRef.destroy) {
+            twilioDeviceRef.destroy();
+          }
+
+          console.log("✅ Twilio device cleaned up successfully");
+        } catch (twilioError) {
+          console.error("⚠️ Error cleaning up Twilio device:", twilioError);
+          // Continue with logout even if Twilio cleanup fails
+        }
+
+        // Clear the device reference
+        setTwilioDeviceRef(null);
+      } else {
+        console.log("ℹ️ No Twilio device to clean up");
+      }
+
+      // 2. Call server-side logout to invalidate token
+      if (user && user.token) {
+        console.log("🔄 Calling server-side logout...");
+        try {
+          await axios.post(
+            `${process.env.REACT_APP_API_URL}/auth/logout`,
+            {},
+            {
+              headers: { Authorization: `Bearer ${user.token}` },
+              timeout: 5000, // 5 second timeout
+            }
+          );
+          console.log("✅ Server-side logout successful");
+        } catch (serverError) {
+          console.error("⚠️ Server-side logout failed:", serverError.message);
+          // Continue with local logout even if server logout fails
+        }
+      }
+
+      // 3. Clear local storage and state
+      console.log("🔄 Clearing local storage and state...");
+      localStorage.removeItem("token");
+      setUser(null);
+
+      console.log("✅ LOGOUT COMPLETED SUCCESSFULLY");
+    } catch (error) {
+      console.error("❌ Error during logout:", error);
+      // Even if there are errors, still clear local state
+      localStorage.removeItem("token");
+      setUser(null);
+      setTwilioDeviceRef(null);
+    }
   };
 
   if (loading) return <div className="loading">Loading...</div>;
@@ -98,7 +160,13 @@ function App() {
                   <Route path="/" element={<Dashboard user={user} />} />
                   <Route
                     path="/dialer"
-                    element={<Dialer userId={user.token} role={user.role} />}
+                    element={
+                      <Dialer
+                        userId={user.token}
+                        role={user.role}
+                        onDeviceReady={setTwilioDeviceRef}
+                      />
+                    }
                   />
                   <Route
                     path="/create-admin"
